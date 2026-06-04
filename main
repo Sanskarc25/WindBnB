@@ -1,0 +1,274 @@
+import React, { useState, useEffect } from 'react';
+import { Search, Menu, User, Heart, Star, MapPin, Calendar, Users, X } from 'lucide-react';
+
+// --- MOCK DATABASE (Simulating a MongoDB Backend) ---
+const MOCK_DB = [
+  {
+    id: 1,
+    title: "Modern Beachfront Villa",
+    location: "Malibu, California",
+    category: "Beach",
+    price: 450,
+    rating: 4.9,
+    image: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=800&q=80",
+    description: "Experience luxury living right on the sand. This modern villa features floor-to-ceiling windows and a private deck."
+  },
+  {
+    id: 2,
+    title: "Cozy Mountain Cabin",
+    location: "Aspen, Colorado",
+    category: "Cabins",
+    price: 220,
+    rating: 4.8,
+    image: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=80",
+    description: "A rustic escape in the heart of the mountains. Perfect for skiing in winter and hiking in summer."
+  },
+  {
+    id: 3,
+    title: "Minimalist Loft",
+    location: "New York City, NY",
+    category: "Urban",
+    price: 180,
+    rating: 4.7,
+    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+    description: "Stay in the heart of the city in this stylish, minimalist loft. Walking distance to all major attractions."
+  },
+  {
+    id: 4,
+    title: "Lakeside Cottage",
+    location: "Lake Tahoe, Nevada",
+    category: "Lake",
+    price: 300,
+    rating: 5.0,
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80",
+    description: "Peaceful waterside retreat with a private dock. Enjoy kayaking in the morning and bonfires at night."
+  },
+  {
+    id: 5,
+    title: "Desert Dome",
+    location: "Joshua Tree, California",
+    category: "Camping",
+    price: 150,
+    rating: 4.6,
+    image: "https://images.unsplash.com/photo-1516161787396-ae35a4d71921?auto=format&fit=crop&w=800&q=80",
+    description: "Unique glamping experience under the stars. Off-grid living with modern comforts."
+  },
+  {
+    id: 6,
+    title: "Historic Italian Villa",
+    location: "Tuscany, Italy",
+    category: "Castles",
+    price: 600,
+    rating: 4.95,
+    image: "https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?auto=format&fit=crop&w=800&q=80",
+    description: "Live like royalty in this renovated 16th-century villa surrounded by vineyards."
+  }
+];
+
+const CATEGORIES = ["All", "Beach", "Cabins", "Urban", "Lake", "Camping", "Castles"];
+
+// --- COMPONENTS ---
+
+const Navbar = ({ onSearch }) => (
+  <nav className="sticky top-0 z-50 bg-white border-b shadow-sm py-4 px-6 flex justify-between items-center">
+    {/* Logo */}
+    <div className="text-rose-500 font-bold text-2xl flex items-center gap-1 cursor-pointer">
+      <MapPin /> windbnb
+    </div>
+
+    {/* Search Bar */}
+    <div className="hidden md:flex items-center border rounded-full py-2 px-4 shadow-sm hover:shadow-md transition cursor-pointer">
+      <input 
+        type="text" 
+        placeholder="Search destinations..." 
+        className="outline-none text-sm w-48 font-medium bg-transparent"
+        onChange={(e) => onSearch(e.target.value)}
+      />
+      <div className="bg-rose-500 p-2 rounded-full text-white ml-2">
+        <Search size={16} />
+      </div>
+    </div>
+
+    {/* User Menu */}
+    <div className="flex items-center gap-4">
+      <div className="text-sm font-semibold hover:bg-gray-100 px-3 py-2 rounded-full cursor-pointer transition">
+        Airbnb your home
+      </div>
+      <div className="flex items-center border rounded-full p-2 gap-2 hover:shadow-md cursor-pointer transition">
+        <Menu size={18} />
+        <User size={18} className="bg-gray-500 text-white rounded-full p-0.5" />
+      </div>
+    </div>
+  </nav>
+);
+
+const FilterBar = ({ selected, onSelect }) => (
+  <div className="flex items-center gap-8 overflow-x-auto px-6 py-4 scrollbar-hide border-b">
+    {CATEGORIES.map((cat) => (
+      <button
+        key={cat}
+        onClick={() => onSelect(cat)}
+        className={`flex flex-col items-center gap-2 min-w-fit pb-2 transition border-b-2 ${
+          selected === cat 
+          ? "border-black text-black" 
+          : "border-transparent text-gray-500 hover:text-gray-800"
+        }`}
+      >
+        <span className="text-sm font-medium">{cat}</span>
+      </button>
+    ))}
+  </div>
+);
+
+const ListingCard = ({ listing, onSelect }) => {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <div 
+      className="group cursor-pointer" 
+      onClick={() => onSelect(listing)}
+    >
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-gray-200 mb-3">
+        <img 
+          src={listing.image} 
+          alt={listing.title} 
+          className="object-cover h-full w-full group-hover:scale-110 transition duration-300"
+        />
+        <button 
+          onClick={(e) => { e.stopPropagation(); setLiked(!liked); }}
+          className="absolute top-3 right-3 p-2"
+        >
+          <Heart 
+            className={`transition ${liked ? "fill-rose-500 text-rose-500" : "text-white fill-black/50"}`} 
+          />
+        </button>
+      </div>
+      <div className="flex justify-between items-start">
+        <h3 className="font-semibold text-gray-900">{listing.location}</h3>
+        <div className="flex items-center gap-1 text-sm">
+          <Star size={14} />
+          {listing.rating}
+        </div>
+      </div>
+      <p className="text-gray-500 text-sm">{listing.category}</p>
+      <div className="mt-1 flex items-baseline gap-1">
+        <span className="font-semibold text-gray-900">${listing.price}</span>
+        <span className="text-gray-900">night</span>
+      </div>
+    </div>
+  );
+};
+
+const Modal = ({ listing, onClose }) => {
+  if (!listing) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-white p-4 border-b flex justify-between items-center z-10">
+          <h2 className="text-lg font-bold">Details</h2>
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full">
+            <X size={20} />
+          </button>
+        </div>
+        
+        <div className="p-6">
+          <img src={listing.image} alt={listing.title} className="w-full h-64 object-cover rounded-xl mb-6" />
+          
+          <div className="flex justify-between items-start mb-4">
+            <div>
+              <h1 className="text-2xl font-bold mb-2">{listing.title}</h1>
+              <p className="text-gray-500">{listing.location}</p>
+            </div>
+            <div className="flex flex-col items-end">
+               <span className="text-xl font-bold">${listing.price} <span className="text-sm font-normal">/ night</span></span>
+               <div className="flex items-center gap-1 text-sm mt-1">
+                 <Star size={14} className="fill-black" /> {listing.rating}
+               </div>
+            </div>
+          </div>
+
+          <hr className="my-6" />
+
+          <div className="flex gap-4 text-sm text-gray-600 mb-6">
+            <span className="flex items-center gap-2"><Users size={16} /> 2 guests</span>
+            <span className="flex items-center gap-2"><MapPin size={16} /> Great location</span>
+            <span className="flex items-center gap-2"><Calendar size={16} /> Free cancellation</span>
+          </div>
+
+          <p className="text-gray-700 leading-relaxed mb-8">
+            {listing.description}
+          </p>
+
+          <button 
+            className="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-xl transition transform active:scale-95"
+            onClick={() => alert(`Booked ${listing.title} successfully!`)}
+          >
+            Reserve
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- MAIN APP ---
+
+export default function App() {
+  const [listings, setListings] = useState(MOCK_DB);
+  const [filteredListings, setFilteredListings] = useState(MOCK_DB);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedListing, setSelectedListing] = useState(null);
+
+  // Filter Logic (Simulating Backend Query)
+  useEffect(() => {
+    let result = listings;
+
+    // Filter by Category
+    if (selectedCategory !== "All") {
+      result = result.filter(item => item.category === selectedCategory);
+    }
+
+    // Filter by Search
+    if (searchQuery) {
+      result = result.filter(item => 
+        item.location.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        item.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    setFilteredListings(result);
+  }, [selectedCategory, searchQuery, listings]);
+
+  return (
+    <div className="min-h-screen bg-white text-gray-900 font-sans pb-20">
+      <Navbar onSearch={setSearchQuery} />
+      
+      <div className="max-w-7xl mx-auto">
+        <FilterBar selected={selectedCategory} onSelect={setSelectedCategory} />
+        
+        <main className="px-6 pt-6">
+          {filteredListings.length === 0 ? (
+             <div className="text-center py-20 text-gray-500">
+               <h3 className="text-xl font-semibold">No listings found</h3>
+               <p>Try changing your category or search term.</p>
+             </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
+              {filteredListings.map((listing) => (
+                <ListingCard 
+                  key={listing.id} 
+                  listing={listing} 
+                  onSelect={setSelectedListing} 
+                />
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
+
+      <Modal listing={selectedListing} onClose={() => setSelectedListing(null)} />
+    </div>
+  );
+}

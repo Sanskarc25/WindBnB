@@ -1,2 +1,18 @@
-# WindBnB
-WindBNB is a modern full-stack hotel booking app built with React, Node.js &amp; SQLite. It features secure JWT authentication, dynamic property filtering, a custom booking calendar, and an interactive chatbot that lets users search, reserve, and cancel stays directly from the chat UI. Designed with a premium, responsive glassmorphism aesthetic.
+## Getting Started
+
+Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+
+## Folder Structure
+
+The workspace contains two folders by default, where:
+
+- `src`: the folder to maintain sources
+- `lib`: the folder to maintain dependencies
+
+Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+
+> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+
+## Dependency Management
+
+The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
